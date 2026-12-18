@@ -1,14 +1,13 @@
 main :: () {
-    op := parse_lisp("(iff (or (not a)) (implies b c))");
-
-    {
-        b: String_Builder;
-        print_operator(*b, op);
-        print("%\n", builder_to_string(*b));
+    args := get_command_line_arguments();
+    if args.count < 2 {
+        print("Usage: % <expr>\n", args[0], to_standard_error=true);
     }
 
+    op := parse_lisp(args[1]);
+
     cnf, added_variables := tseiten(op);
-    print("%\n", print_cnf(cnf));
+    // print("%\n", print_cnf(cnf));
 
     sat, bindings := dpll(cnf);
 
@@ -21,17 +20,9 @@ main :: () {
     } else {
         print("UNSAT\n");
     }
-
-    // new_op := remove_implications(op);
-
-    // {
-    //     b: String_Builder;
-    //     print_operator(*b, new_op);
-    //     print("%\n", builder_to_string(*b));
-    // }
 }
 
-// Not needed for Tseiten transformation
+// Not needed for basic Tseiten transformation, but maybe still useful?
 remove_implications :: (op: *Operator) -> *Operator {
     if #complete op.kind == {
     case .AND;
