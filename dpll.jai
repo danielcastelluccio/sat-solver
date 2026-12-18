@@ -13,7 +13,7 @@ dpll :: (cnf: Formula) -> bool, [] Binding {
         id := select_variable(cnf);
 
         bindings_count := bindings.count;
-        for assignment: bool.[false, true] {
+        for assignment: bool.[true, false] {
             cnf_new := dpll_bind(cnf, bindings, id, assignment);
             cnf_new = unit_propogate(cnf_new, bindings);
             if inner(cnf_new, bindings) {

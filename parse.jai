@@ -55,7 +55,7 @@ parse_lisp :: (s: string) -> *Operator {
 
 consume_identifier :: (s: *string) -> string {
     count := 0;
-    while s.*[count] != " " && s.*[count] != ")" { // Probably should be stricter about what stops an identifier
+    while count < s.count && s.*[count] != " " && s.*[count] != ")" { // Probably should be stricter about what stops an identifier
         count += 1;
     }
 
@@ -78,6 +78,10 @@ consume_spaces :: (s: *string) {
     assert(eq_operator(
         parse_lisp("(and (or (not a) b c) (or a b c))"),
         make_and(make_or(make_not(make_variable("a")), make_variable("b"), make_variable("c")), make_or(make_variable("a"), make_variable("b"), make_variable("c")))));
+
+    assert(eq_operator(
+        parse_lisp("a"),
+        make_variable("a")));
 }
 
 #import "String";
