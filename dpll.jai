@@ -40,6 +40,7 @@ select_variable :: (cnf: Formula) -> string {
     }
 
     assert(false, "No valid literal found to bind, select_variable probable should not be called in this case");
+    return "";
 }
 
 dpll_bind :: (cnf: Formula, bindings: *[..] Binding, id: string, assignment: bool) -> Formula {

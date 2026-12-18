@@ -131,3 +131,33 @@ print_operator :: (b: *String_Builder, op: *Operator) {
     }
 }
 
+eq_operator :: (a: *Operator, b: *Operator) -> bool {
+    if a.kind != b.kind then return false;
+
+    if a.kind == {
+    case .AND;
+        if a.(*And).args.count != b.(*And).args.count then return false;
+
+        for 0..a.(*And).args.count - 1 {
+            if !eq_operator(a.(*And).args[it], b.(*And).args[it]) then return false;
+        }
+
+        return true;
+    case .IFF;
+        return eq_operator(a.(*Iff).arg1, b.(*Iff).arg1) && eq_operator(a.(*Iff).arg2, b.(*Iff).arg2);
+    case .IMPLIES;
+        return eq_operator(a.(*Implies).arg1, b.(*Implies).arg1) && eq_operator(a.(*Implies).arg2, b.(*Implies).arg2);
+    case .NOT;
+        return eq_operator(a.(*Not).arg, b.(*Not).arg);
+    case .OR;
+        if a.(*Or).args.count != b.(*Or).args.count then return false;
+
+        for 0..a.(*Or).args.count - 1 {
+            if !eq_operator(a.(*Or).args[it], b.(*Or).args[it]) then return false;
+        }
+
+        return true;
+    case .VARIABLE;
+        return a.(*Variable).id == b.(*Variable).id;
+    }
+}

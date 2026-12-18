@@ -1,5 +1,5 @@
 main :: () {
-    op := make_iff(make_or(make_not(make_variable("a"))), make_implies(make_variable("b"), make_variable("c")));
+    op := parse_lisp("(iff (or (not a)) (implies b c))");
 
     {
         b: String_Builder;
@@ -67,5 +67,6 @@ remove_implications :: (op: *Operator) -> *Operator {
 #load "dpll.jai";
 #load "tseiten.jai";
 #load "operators.jai";
+#load "parse.jai";
 
 #import "Basic";
