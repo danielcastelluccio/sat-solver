@@ -98,3 +98,40 @@ unit_propogate :: (cnf: Formula, bindings: *[..] Binding) -> Formula {
 
     return cnf;
 }
+
+#run {
+    assert(check_dpll(.{.[.{.[.{"a", true}, .{"b", false}]}]}, true));
+    assert(check_dpll(.{.[.{.[.{"a", true}, .{"b", false}]}, .{.[.{"a", false}, .{"b", true}]}]}, true));
+    assert(check_dpll(.{.[.{.[.{"a", true}, .{"b", false}]}, .{.[.{"a", false}, .{"b", true}]}, .{.[.{"a", true}, .{"b", true}]}, .{.[.{"a", false}, .{"b", false}]}]}, false));
+    assert(check_dpll(.{.[.{.[.{"a", true}, .{"b", false}]}, .{.[.{"a", false}, .{"b", true}]}, .{.[.{"b", false}, .{"c", true}]}]}, true));
+
+    check_dpll :: (cnf: Formula, expected: bool) -> bool {
+        sat, bindings := dpll(cnf);
+
+        if sat != expected then return false;
+
+        if !sat then return true;
+
+        bindings_table: Table(string, bool);
+        for binding: bindings {
+            table_add(*bindings_table, binding.id, binding.assignment);
+        }
+
+        for clause: cnf.clauses {
+            clause_okay := false;
+            for literal: clause.literals {
+                found, assignment := table_find(*bindings_table, literal.id);
+                if found && assignment == !literal.not {
+                    clause_okay = true;
+                    break;
+                }
+            }
+
+            if !clause_okay {
+                return false;
+            }
+        }
+
+        return true;
+    }
+}
